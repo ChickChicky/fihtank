@@ -282,7 +282,7 @@ void ft_canvas_set( ft_canvas *canvas, ssize_t rx, ssize_t ry, char c, ft_style 
     cell->s = style;
 }
 
-void ft_fihtank_add_objdef( ft_fihtank *tank, ft_objdef *def ) {
+void ft_fihtank_add_objdef( ft_fihtank *tank, const ft_objdef *def ) {
     nob_da_append(&tank->lib, def);
 }
 
@@ -336,7 +336,7 @@ void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path ) {
     nob_sb_free(sb);
 }
 
-void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef *def, void *param ) {
+void ft_fihtank_objadd( ft_fihtank *tank, const ft_objdef *def, void *param ) {
     if (tank == NULL || def == NULL)
         return;
     void *obj = def->init(tank, param);
@@ -352,7 +352,7 @@ void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef *def, void *param ) {
     }));
 }
 
-ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type ) {
+const ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type ) {
     if (tank == NULL || name == NULL)
         return NULL;
     for (size_t i = 0; i < tank->lib.count; ++i) {

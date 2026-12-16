@@ -87,7 +87,7 @@ struct ft_fihdef {
 };
 
 struct ft_obj {
-    ft_objdef *d;
+    const ft_objdef *d;
     void *o;
 };
 
@@ -98,7 +98,7 @@ struct ft_objects {
 };
 
 struct ft_objlib {
-    ft_objdef **items;
+    const ft_objdef **items;
     size_t count;
     size_t capacity;
 };
@@ -145,15 +145,15 @@ FT_FUNC_ATTR void ft_canvas_render( ft_canvas *canvas, Nob_String_Builder *sb );
 FT_FUNC_ATTR void ft_canvas_set( ft_canvas *canvas, ssize_t x, ssize_t y, char c, ft_style style );
 
 /** Add a fih definition to the tank's library */
-FT_FUNC_ATTR void ft_fihtank_add_objdef( ft_fihtank *tank, ft_objdef *def );
+FT_FUNC_ATTR void ft_fihtank_add_objdef( ft_fihtank *tank, const ft_objdef *def );
 /** Loads a library file into a tank */
 FT_FUNC_ATTR void ft_fihtank_loadlib_file( ft_fihtank *tank, const char *path );
 /** Loads a folder of library files into a tank */
 FT_FUNC_ATTR void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path );
 /** Creates and appends an instance of an object inside of the tank */
-FT_FUNC_ATTR void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef *def, void *param );
+FT_FUNC_ATTR void ft_fihtank_objadd( ft_fihtank *tank, const ft_objdef *def, void *param );
 /** Looks up and object definition from its name and type  */
-ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type );
+const ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type );
 /** Creates an object from its name and type, looking for it in the library */
 FT_FUNC_ATTR void ft_fihtank_objadd_fromlib( ft_fihtank *tank, const char *name, ft_obj_type type, void *param );
 /** Deletes an object instance from a collection of objects */
