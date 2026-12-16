@@ -73,9 +73,10 @@ struct ft_canvas {
 
 struct ft_objdef {
     const char *name;
+    ft_obj_type type;
     void *(*init)(ft_fihtank *tank, void *param);
-    void (*render)(void*, ft_fihtank *tank, ft_canvas*);
-    void (*tick)(void*, ft_fihtank *tank);
+    void (*render)(void *instance, ft_fihtank *tank, ft_canvas*);
+    void (*tick)(void *instance, ft_fihtank *tank);
 };
 
 struct ft_fihdef {
@@ -139,6 +140,8 @@ FT_FUNC_ATTR void ft_canvas_blit( ft_canvas *dest, ft_canvas *src, ssize_t ox, s
 FT_FUNC_ATTR void ft_canvas_from_template( ft_canvas *dest, const char *template );
 /** Renders a canvas  */
 FT_FUNC_ATTR void ft_canvas_render( ft_canvas *canvas, Nob_String_Builder *sb );
+/** Sets a cell on the canvas  */
+FT_FUNC_ATTR void ft_canvas_set( ft_canvas *canvas, ssize_t x, ssize_t y, char c, ft_style style );
 
 /** Add a fih definition to the tank's library */
 FT_FUNC_ATTR void ft_fihtank_add_fihdef( ft_fihtank *tank, ft_fihdef def );

@@ -90,10 +90,19 @@ int main( int argc, const char **argv ) {
         printf("\x1b[H%s", sb.items);
         fflush(stdout);
 
-        for (size_t i = 0; i < tank.objects.count; ++i)
-            tank.objects.items[i].d.tick(tank.objects.items[i].o, &tank);
+        for (ft_obj *obj = tank.objects.items; obj < tank.objects.items+tank.objects.count; ++obj) {
+            void *instance = obj->o;
+            obj->d.tick(instance, &tank);
+            if (obj->o != instance)
+                obj--;
+        }
 
-        while (tank.objects.count < target_population) {
+        size_t population = 0;
+        for (size_t i = 0; i < tank.objects.count; ++i) {
+            if (tank.objects.items[i].d.type == FT_OBJ_FIH)
+                population++;
+        }
+        while (population < target_population) {
             float weights = 0.f;
             for (size_t i = 0; i < tank.lib.count; ++i)
                 weights += tank.lib.items[i].spawn_weight;
@@ -105,6 +114,7 @@ int main( int argc, const char **argv ) {
                     break;
                 }
             }
+            population++;
         }
 
         usleep(20000);

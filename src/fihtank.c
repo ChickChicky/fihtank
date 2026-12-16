@@ -4,6 +4,8 @@
 #include <string.h>
 #include <stdlib.h>
 
+// TODO: Add depth
+
 static char temp[16] = {0};
 
 void ft_style_render_delta( ft_style old, ft_style new, Nob_String_Builder *sb ) {
@@ -266,6 +268,18 @@ void ft_canvas_render( ft_canvas *canvas, Nob_String_Builder *sb ) {
     }
 
     ft_style_render_delta(style, (ft_style){0}, sb);
+}
+
+void ft_canvas_set( ft_canvas *canvas, ssize_t rx, ssize_t ry, char c, ft_style style ) {
+    if (rx < 0 || ry < 0)
+        return;
+    size_t x = (size_t)rx;
+    size_t y = (size_t)ry;
+    if (x >= canvas->width || y >= canvas->height)
+        return;
+    ft_cell *cell = canvas->cells+x+y*canvas->stride;
+    cell->c = c;
+    cell->s = style;
 }
 
 void ft_fihtank_add_fihdef( ft_fihtank *tank, ft_fihdef def ) {
