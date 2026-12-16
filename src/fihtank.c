@@ -282,7 +282,7 @@ void ft_canvas_set( ft_canvas *canvas, ssize_t rx, ssize_t ry, char c, ft_style 
     cell->s = style;
 }
 
-void ft_fihtank_add_fihdef( ft_fihtank *tank, ft_fihdef def ) {
+void ft_fihtank_add_objdef( ft_fihtank *tank, ft_objdef *def ) {
     nob_da_append(&tank->lib, def);
 }
 
@@ -296,15 +296,15 @@ void ft_fihtank_loadlib_file( ft_fihtank *tank, const char *path ) {
     }
     dlerror();
 
-    ft_fih_init_proto fih_init;
+    ft_fih_init_proto obj_init;
     
-    *(void**)&fih_init = dlsym(handle, "fih_init");
+    *(void**)&obj_init = dlsym(handle, "obj_init");
     if ((error = dlerror()) != NULL) {
         ft_panic("Failed to init library file '%s':\n%s", path, error);
         return;
     }
     
-    fih_init(tank);
+    obj_init(tank);
 }
 
 void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path ) {
@@ -336,11 +336,34 @@ void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path ) {
     nob_sb_free(sb);
 }
 
-void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef def, void *param ) {
+void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef *def, void *param ) {
+    if (tank == NULL || def == NULL)
+        return;
+    void *obj = def->init(tank, param);
+    if (obj == NULL)
+        return;
+    for (size_t i = 0; i < tank->objects.count; ++i) {
+        if (tank->objects.items[i].o == obj)
+            return;
+    }
     nob_da_append(&tank->objects, ((ft_obj){
         .d = def,
-        .o = def.init(tank, param),
+        .o = obj,
     }));
+}
+
+ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type ) {
+    if (tank == NULL || name == NULL)
+        return NULL;
+    for (size_t i = 0; i < tank->lib.count; ++i) {
+        if (tank->lib.items[i]->type == type && strcmp(tank->lib.items[i]->name, name) == 0)
+            return tank->lib.items[i];
+    }
+    return NULL;
+}
+
+void ft_fihtank_objadd_fromlib( ft_fihtank *tank, const char *name, ft_obj_type type, void *param ) {
+    ft_fihtank_objadd(tank, ft_fihtank_objdef_lookup(tank, name, type), param);
 }
 
 void ft_fihtank_objdel( ft_fihtank *tank, void *obj ) {

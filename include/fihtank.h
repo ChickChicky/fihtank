@@ -28,7 +28,7 @@ typedef struct ft_fihdef ft_fihdef;
 
 typedef struct ft_obj ft_obj;
 typedef struct ft_objects ft_objects;
-typedef struct ft_fihlib ft_fihlib;
+typedef struct ft_objlib ft_objlib;
 typedef struct ft_fihtank ft_fihtank;
 
 typedef enum ft_color_type {
@@ -87,7 +87,7 @@ struct ft_fihdef {
 };
 
 struct ft_obj {
-    ft_objdef d;
+    ft_objdef *d;
     void *o;
 };
 
@@ -97,15 +97,15 @@ struct ft_objects {
     size_t capacity;
 };
 
-struct ft_fihlib {
-    ft_fihdef *items;
+struct ft_objlib {
+    ft_objdef **items;
     size_t count;
     size_t capacity;
 };
 
 struct ft_fihtank {
     ft_objects objects;
-    ft_fihlib lib;
+    ft_objlib lib;
     size_t width;
     size_t height;
     size_t skysize;
@@ -139,19 +139,23 @@ FT_FUNC_ATTR void ft_canvas_blit( ft_canvas *dest, ft_canvas *src, ssize_t ox, s
  * e.g. "{fg:red}red text{fg},\n{fg:yellow}yellow text on another line{fg}."
  */
 FT_FUNC_ATTR void ft_canvas_from_template( ft_canvas *dest, const char *template );
-/** Renders a canvas  */
+/** Renders a canvas */
 FT_FUNC_ATTR void ft_canvas_render( ft_canvas *canvas, Nob_String_Builder *sb );
 /** Sets a cell on the canvas  */
 FT_FUNC_ATTR void ft_canvas_set( ft_canvas *canvas, ssize_t x, ssize_t y, char c, ft_style style );
 
 /** Add a fih definition to the tank's library */
-FT_FUNC_ATTR void ft_fihtank_add_fihdef( ft_fihtank *tank, ft_fihdef def );
+FT_FUNC_ATTR void ft_fihtank_add_objdef( ft_fihtank *tank, ft_objdef *def );
 /** Loads a library file into a tank */
 FT_FUNC_ATTR void ft_fihtank_loadlib_file( ft_fihtank *tank, const char *path );
 /** Loads a folder of library files into a tank */
 FT_FUNC_ATTR void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path );
 /** Creates and appends an instance of an object inside of the tank */
-FT_FUNC_ATTR void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef def, void *param );
+FT_FUNC_ATTR void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef *def, void *param );
+/** Looks up and object definition from its name and type  */
+ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type );
+/** Creates an object from its name and type, looking for it in the library */
+FT_FUNC_ATTR void ft_fihtank_objadd_fromlib( ft_fihtank *tank, const char *name, ft_obj_type type, void *param );
 /** Deletes an object instance from a collection of objects */
 FT_FUNC_ATTR void ft_fihtank_objdel( ft_fihtank *tank, void *obj );
 

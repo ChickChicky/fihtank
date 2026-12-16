@@ -124,7 +124,7 @@ int main( int argc, const char **argv ) {
         }
 
         for (size_t i = 0; i < tank.objects.count; ++i)
-            tank.objects.items[i].d.render(tank.objects.items[i].o, &tank, &canvas);
+            tank.objects.items[i].d->render(tank.objects.items[i].o, &tank, &canvas);
         
         sb.count = 0;
         ft_canvas_render(&canvas, &sb);
@@ -134,26 +134,30 @@ int main( int argc, const char **argv ) {
 
         for (ft_obj *obj = tank.objects.items; obj < tank.objects.items+tank.objects.count; ++obj) {
             void *instance = obj->o;
-            obj->d.tick(instance, &tank);
+            obj->d->tick(instance, &tank);
             if (obj->o != instance)
                 obj--;
         }
 
         size_t population = 0;
         for (size_t i = 0; i < tank.objects.count; ++i) {
-            if (tank.objects.items[i].d.type == FT_OBJ_FIH)
+            if (tank.objects.items[i].d->type == FT_OBJ_FIH)
                 population++;
         }
         while (population < target_population) {
             float weights = 0.f;
-            for (size_t i = 0; i < tank.lib.count; ++i)
-                weights += tank.lib.items[i].spawn_weight;
+            for (size_t i = 0; i < tank.lib.count; ++i) {
+                if (tank.lib.items[i]->type == FT_OBJ_FIH)
+                    weights += ((ft_fihdef*)tank.lib.items[i])->spawn_weight;
+            }
             float target = randfloat() * weights;
             for (size_t i = 0; i < tank.lib.count; ++i) {
-                target -= tank.lib.items[i].spawn_weight;
-                if (target <= 0.f) {
-                    ft_fihtank_objadd(&tank, tank.lib.items[i].objdef, NULL);
-                    break;
+                if (tank.lib.items[i]->type == FT_OBJ_FIH) {
+                    target -= ((ft_fihdef*)tank.lib.items[i])->spawn_weight;
+                    if (target <= 0.f) {
+                        ft_fihtank_objadd(&tank, tank.lib.items[i], NULL);
+                        break;
+                    }
                 }
             }
             population++;

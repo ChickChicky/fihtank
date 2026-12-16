@@ -1,26 +1,14 @@
 #include "fihtank.h"
+#include "fih/turbofih_fih.h"
+#include "fih/bubble_particle.h"
 
 // TODO: random colors
 // TODO: add bubble pop (under/above-water) particle
 // TODO: move bubble to separate file and add a way to create object from its name
 
-typedef struct turbofih {
-    float x, y;
-    float speed;
-} turbofih;
-
-typedef struct bubble {
-    float x, y;
-    float t;
-} bubble;
-
 void *turbofih_init( ft_fihtank *tank, void* );
 void turbofih_render( void *self, ft_fihtank *tank, ft_canvas *canvas );
 void turbofih_tick( void *self, ft_fihtank *tank );
-
-void *bubble_init( ft_fihtank *tank, void *init );
-void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas );
-void bubble_tick( void *self, ft_fihtank *tank );
 
 static const ft_fihdef turbofih_def = (ft_fihdef){
     .objdef = {
@@ -31,14 +19,6 @@ static const ft_fihdef turbofih_def = (ft_fihdef){
         .tick = turbofih_tick,
     },
     .spawn_weight = 1.0,        
-};
-
-static const ft_objdef bubble_def = (ft_objdef) {
-    .name = "bubble",
-    .type = FT_OBJ_PARTICLE,
-    .init = bubble_init,
-    .render = bubble_render,
-    .tick = bubble_tick,
 };
 
 static const char *turbofih_template = "{fg:red}>{fg:magenta}::{fg:yellow}<>";
@@ -73,55 +53,11 @@ void turbofih_tick( void *self, ft_fihtank *tank ) {
         return;
     }
     if (randfloat() < .01f)
-        ft_fihtank_objadd(tank, bubble_def, self);
+        ft_fihtank_objadd_fromlib(tank, "bubble", FT_OBJ_PARTICLE, &(bubble_obj_init){.x = fih->x + (fih->speed > 0 ? (float)turbofih_canvas.width-1.f : 0), .y = fih->y});
 }
 
-void *bubble_init( ft_fihtank *, void *init ) {
-    bubble *bub = (bubble*)malloc(sizeof(bubble));
-    turbofih *fih = (turbofih*)init;
-    bub->x = fih->x;
-    bub->y = fih->y;
-    bub->t = 1.f;
-    return bub;
-}
-
-void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas ) {
-    bubble *bub = (bubble*)self;
-    ft_canvas_set(
-        canvas, 
-        (ssize_t)(bub->x), (ssize_t)(bub->y) + (ssize_t)tank->skysize,
-          bub->t >= 1.f ? 
-            '.'
-        : bub->t >= .7f ?
-            '\''
-        : bub->t >= .4f ?
-            'o'
-        : bub->t >= .3f ?
-            'O'
-        :
-            '*',
-        (ft_style){ 0, 
-            .fg = (ft_color){
-                .t = FT_COLOR_8BIT,
-                .n = 6
-            }
-        }
-    );
-}
-    
-void bubble_tick( void *self, ft_fihtank *tank ) {
-    bubble *bub = (bubble*)self;
-    if ((bub->t -= .02f) <= 0.f || bub->y <= 0) {
-        ft_fihtank_objdel(tank, self);
-        free(self);
-        return;
-    }
-    if (bub->t >= .4f)
-        bub->y -= .1f;
-}
-
-extern void fih_init( ft_fihtank *tank ) {
-    ft_fihtank_add_fihdef(tank, turbofih_def);
+extern void obj_init( ft_fihtank *tank ) {
+    ft_fihtank_add_objdef(tank, &turbofih_def.objdef);
     ft_canvas_from_template(&turbofih_canvas, turbofih_template);
     ft_canvas_from_template(&turbofih_canvas_flipped, turbofih_template_flipped);
 }
