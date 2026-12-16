@@ -4,6 +4,7 @@
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
+#include <stdnoreturn.h>
 
 #include "nob.h"
 
@@ -153,6 +154,8 @@ FT_FUNC_ATTR void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path 
 FT_FUNC_ATTR void ft_fihtank_objadd( ft_fihtank *tank, ft_objdef def, void *param );
 /** Deletes an object instance from a collection of objects */
 FT_FUNC_ATTR void ft_fihtank_objdel( ft_fihtank *tank, void *obj );
+
+FT_FUNC_ATTR noreturn void ft_panic( const char *fmt, ... );
 
 typedef void(*ft_fih_init_proto)( ft_fihtank *tank );
 

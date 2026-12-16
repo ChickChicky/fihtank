@@ -10,12 +10,11 @@ float randfloat( void ) {
     return (float)random()/(float)0x80000000;
 }
 
-void reset( void ) {
+void cleanup( void ) {
     printf("\x1b[?1049l");
 }
 
 static void handle_sigint( int ) {
-    reset();
     exit(0);
 }
 
@@ -42,7 +41,7 @@ int main( int argc, const char **argv ) {
     }
     
     printf("\x1b[?1049h");
-    atexit(reset);
+    atexit(cleanup);
     signal(SIGINT, handle_sigint);
     
     for (;;) {

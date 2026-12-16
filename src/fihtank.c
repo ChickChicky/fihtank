@@ -287,24 +287,32 @@ void ft_fihtank_add_fihdef( ft_fihtank *tank, ft_fihdef def ) {
 }
 
 void ft_fihtank_loadlib_file( ft_fihtank *tank, const char *path ) {
+    const char *error;
+
     void *handle = dlopen(path, RTLD_NOW);
-    if (!handle)
+    if (!handle) {
+        ft_panic("Failed to load library file '%s':\n%s", path, dlerror());
         return;
+    }
     dlerror();
 
     ft_fih_init_proto fih_init;
     
     *(void**)&fih_init = dlsym(handle, "fih_init");
-    if (dlerror() != NULL)
+    if ((error = dlerror()) != NULL) {
+        ft_panic("Failed to init library file '%s':\n%s", path, error);
         return;
+    }
     
     fih_init(tank);
 }
 
 void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path ) {
     DIR *dir;
-    if ((dir = opendir(path)) == NULL)
+    if ((dir = opendir(path)) == NULL) {
+        ft_panic("Failed to open library folder '%s':\n%s", path, strerror(errno));
         return;
+    }
     
     Nob_String_Builder sb = {0};
     size_t pathlen = strlen(path);
@@ -345,4 +353,13 @@ void ft_fihtank_objdel( ft_fihtank *tank, void *obj ) {
             return;
         }
     }
+}
+
+void ft_panic( const char *fmt, ... ) {
+    printf("\x1b[?1049l\x1b[91mOh no!\x1b[39m Fihtank has panicked!\n\n");
+    va_list args;
+    va_start(args, fmt);
+    vprintf(fmt, args);
+    printf("\n\n");
+    exit(1);
 }
