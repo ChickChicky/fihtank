@@ -5,6 +5,7 @@
 #include <unistd.h>
 
 static const size_t target_population = 8;
+static uint32_t static_seed;
 
 float randfloat( void ) {
     return (float)random()/(float)0x80000000;
@@ -18,7 +19,16 @@ static void handle_sigint( int ) {
     exit(0);
 }
 
+void xorshift32(uint32_t* state) {
+	*state ^= *state << 13;
+	*state ^= *state >> 17;
+	*state ^= *state << 5;
+}
+
 int main( int argc, const char **argv ) {
+    srand(time(NULL));
+    static_seed = random();
+
     ft_fihtank tank = {0};
         tank.skysize = 4;
     ft_canvas canvas = {0};
@@ -69,9 +79,7 @@ int main( int argc, const char **argv ) {
             }
         }
         
-        for (size_t i = 0; i < tank.objects.count; ++i)
-            tank.objects.items[i].d.render(tank.objects.items[i].o, &tank, &canvas);
-        
+        // ocean line
         {
             ft_cell *row = canvas.cells + tank.skysize*canvas.stride;
             ft_style style = (ft_style){0};
@@ -82,6 +90,41 @@ int main( int argc, const char **argv ) {
                 row[x].s = style;
             }
         }
+        // waves
+        {
+            ft_cell *row = canvas.cells + (tank.skysize+1)*canvas.stride;
+            ft_style style = (ft_style){0};
+                style.fg.t = FT_COLOR_8BIT;
+                style.fg.n = 4;
+            uint32_t state = static_seed ^ 0xe559e630;
+            
+            for (size_t start = 0; start < tank.width;) {
+                xorshift32(&state);
+                start += (size_t)state & 0x7;
+                xorshift32(&state);
+                size_t count = state & 0x7;
+                for (size_t x = start; x < start+count && x < canvas.width; ++x) {
+                    row[x].c = '~';
+                    row[x].s = style;
+                }
+            }
+            
+            row += canvas.stride;
+            state = static_seed ^ 0xbd8a3a82;
+            for (size_t start = 0; start < tank.width;) {
+                xorshift32(&state);
+                start += (size_t)state & 0xF;
+                xorshift32(&state);
+                size_t count = state & 0x3;
+                for (size_t x = start; x < start+count && x < canvas.width; ++x) {
+                    row[x].c = '~';
+                    row[x].s = style;
+                }
+            }
+        }
+
+        for (size_t i = 0; i < tank.objects.count; ++i)
+            tank.objects.items[i].d.render(tank.objects.items[i].o, &tank, &canvas);
         
         sb.count = 0;
         ft_canvas_render(&canvas, &sb);

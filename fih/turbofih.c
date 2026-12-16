@@ -22,7 +22,7 @@ void *bubble_init( ft_fihtank *tank, void *init );
 void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas );
 void bubble_tick( void *self, ft_fihtank *tank );
 
-static const ft_fihdef turbofih_def = (const ft_fihdef){
+static const ft_fihdef turbofih_def = (ft_fihdef){
     .objdef = {
         .name = "turbofih",
         .type = FT_OBJ_FIH,
@@ -33,7 +33,7 @@ static const ft_fihdef turbofih_def = (const ft_fihdef){
     .spawn_weight = 1.0,        
 };
 
-static const ft_objdef bubble_def = (const ft_objdef) {
+static const ft_objdef bubble_def = (ft_objdef) {
     .name = "bubble",
     .type = FT_OBJ_PARTICLE,
     .init = bubble_init,
@@ -50,9 +50,18 @@ float randfloat( void ) {
     return (float)random()/(float)0x80000000;
 }
 
+void *turbofih_init( ft_fihtank *tank, void* ) {
+    turbofih *fih = (turbofih*)malloc(sizeof(turbofih));
+    int flip = randfloat() < .5f;
+    fih->x = flip ? -5.f : (float)tank->width+5.f;
+    fih->y = randfloat()*randfloat() * (float)(tank->height-tank->skysize-1);
+    fih->speed = (.2f + randfloat() * .5f) * (flip ? 1.f : -1.f);
+    return fih;
+}
+
 void turbofih_render( void *self, ft_fihtank *tank, ft_canvas *canvas ) {
     turbofih *fih = (turbofih*)self;
-    ft_canvas_blit(canvas, fih->speed > 0.f ? &turbofih_canvas : &turbofih_canvas_flipped, (ssize_t)(fih->x), (ssize_t)(fih->y) + (ssize_t)tank->skysize);
+    ft_canvas_blit(canvas, fih->speed > 0.f ? &turbofih_canvas : &turbofih_canvas_flipped, (ssize_t)(fih->x), (ssize_t)(fih->y) + (ssize_t)tank->skysize + 1);
 }
     
 void turbofih_tick( void *self, ft_fihtank *tank ) {
@@ -67,20 +76,20 @@ void turbofih_tick( void *self, ft_fihtank *tank ) {
         ft_fihtank_objadd(tank, bubble_def, self);
 }
 
-void *turbofih_init( ft_fihtank *tank, void* ) {
-    turbofih *fih = (turbofih*)malloc(sizeof(turbofih));
-    int flip = randfloat() < .5f;
-    fih->x = flip ? -5.f : (float)tank->width+5.f;
-    fih->y = (size_t)(randfloat()*(float)(tank->height-tank->skysize));
-    fih->speed = (.2f + randfloat() * .5f) * (flip ? 1.f : -1.f);
-    return fih;
+void *bubble_init( ft_fihtank *, void *init ) {
+    bubble *bub = (bubble*)malloc(sizeof(bubble));
+    turbofih *fih = (turbofih*)init;
+    bub->x = fih->x;
+    bub->y = fih->y;
+    bub->t = 1.f;
+    return bub;
 }
 
 void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas ) {
     bubble *bub = (bubble*)self;
     ft_canvas_set(
         canvas, 
-        (ssize_t)(bub->x), (ssize_t)(bub->y) + (ssize_t)tank->skysize, 
+        (ssize_t)(bub->x), (ssize_t)(bub->y) + (ssize_t)tank->skysize,
           bub->t >= 1.f ? 
             '.'
         : bub->t >= .7f ?
@@ -109,15 +118,6 @@ void bubble_tick( void *self, ft_fihtank *tank ) {
     }
     if (bub->t >= .4f)
         bub->y -= .1f;
-}
-
-void *bubble_init( ft_fihtank *, void *init ) {
-    bubble *bub = (bubble*)malloc(sizeof(bubble));
-    turbofih *fih = (turbofih*)init;
-    bub->x = fih->x;
-    bub->y = fih->y;
-    bub->t = 1.f;
-    return bub;
 }
 
 extern void fih_init( ft_fihtank *tank ) {
