@@ -1,9 +1,12 @@
 #include "fihtank.h"
-#include "fih/bubble_particle.h"
+#include "lib/bubble_particle.h"
+
+#include <math.h>
 
 void *bubble_init( ft_fihtank *tank, void *init );
 void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas );
 void bubble_tick( void *self, ft_fihtank *tank );
+void bubble_destroy( void *self, ft_fihtank *tank );
 
 static const ft_objdef bubble_def = (ft_objdef) {
     .name = "bubble",
@@ -11,6 +14,7 @@ static const ft_objdef bubble_def = (ft_objdef) {
     .init = bubble_init,
     .render = bubble_render,
     .tick = bubble_tick,
+    .destroy = bubble_destroy
 };
 
 void *bubble_init( ft_fihtank *, void *init ) {
@@ -19,7 +23,7 @@ void *bubble_init( ft_fihtank *, void *init ) {
         return NULL;
     bub->x = ((bubble_obj_init*)init)->x;
     bub->y = ((bubble_obj_init*)init)->y;
-    bub->t = 1.f;
+    bub->t = 1.1f;
     return bub;
 }
 
@@ -34,7 +38,7 @@ void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas ) {
             '\''
         : bub->t >= .4f ?
             'o'
-        : bub->t >= .3f ?
+        : bub->t >= .1f ?
             'O'
         :
             '*',
@@ -49,13 +53,18 @@ void bubble_render( void *self, ft_fihtank *tank, ft_canvas *canvas ) {
     
 void bubble_tick( void *self, ft_fihtank *tank ) {
     bubble *bub = (bubble*)self;
-    if ((bub->t -= .02f) <= 0.f || bub->y <= 0) {
+    if ((bub->t -= .015f) <= 0.f || bub->y <= 0) {
         ft_fihtank_objdel(tank, self);
-        free(self);
         return;
     }
-    if (bub->t >= .4f)
-        bub->y -= .1f;
+    if (bub->t >= .1f)
+        bub->y -= .07f + sqrtf(bub->y)/20.f;
+    if (bub->y < 0.f)
+        bub->y = 0.f;
+}
+
+void bubble_destroy( void *self, ft_fihtank* ) {
+    free(self);
 }
 
 extern void obj_init( ft_fihtank *tank ) {

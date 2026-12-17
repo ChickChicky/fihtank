@@ -1,6 +1,7 @@
 #ifndef FIHTANK_H
 #define FIHTANK_H
 
+#include <stdbool.h>
 #include <stddef.h>
 #include <stdint.h>
 #include <sys/types.h>
@@ -13,6 +14,8 @@
 #define FT_STYLE_UNDERLINE 0x04
 #define FT_STYLE_REVERT    0x08
 #define FT_STYLE_STRIKE    0x10
+
+#define FT_OBJ_FLAGS_DELETE 0x01
 
 #ifndef FT_FUNC_ATTR
     #define FT_FUNC_ATTR
@@ -78,6 +81,7 @@ struct ft_objdef {
     void *(*init)(ft_fihtank *tank, void *param);
     void (*render)(void *instance, ft_fihtank *tank, ft_canvas*);
     void (*tick)(void *instance, ft_fihtank *tank);
+    void (*destroy)(void *instance, ft_fihtank *tank);
 };
 
 struct ft_fihdef {
@@ -87,8 +91,9 @@ struct ft_fihdef {
 };
 
 struct ft_obj {
-    const ft_objdef *d;
-    void *o;
+    const ft_objdef *def;
+    void *obj;
+    uint32_t flags;
 };
 
 struct ft_objects {
@@ -156,7 +161,7 @@ FT_FUNC_ATTR void ft_fihtank_objadd( ft_fihtank *tank, const ft_objdef *def, voi
 const ft_objdef *ft_fihtank_objdef_lookup( ft_fihtank *tank, const char *name, ft_obj_type type );
 /** Creates an object from its name and type, looking for it in the library */
 FT_FUNC_ATTR void ft_fihtank_objadd_fromlib( ft_fihtank *tank, const char *name, ft_obj_type type, void *param );
-/** Deletes an object instance from a collection of objects */
+/** Marks an object for deletion, and is to be removed after the current tick cycle */
 FT_FUNC_ATTR void ft_fihtank_objdel( ft_fihtank *tank, void *obj );
 
 FT_FUNC_ATTR noreturn void ft_panic( const char *fmt, ... );

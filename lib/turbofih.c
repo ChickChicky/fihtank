@@ -1,14 +1,15 @@
 #include "fihtank.h"
-#include "fih/turbofih_fih.h"
-#include "fih/bubble_particle.h"
+#include "lib/turbofih_fih.h"
+#include "lib/bubble_particle.h"
 
 // TODO: random colors
 // TODO: add bubble pop (under/above-water) particle
 // TODO: move bubble to separate file and add a way to create object from its name
 
-void *turbofih_init( ft_fihtank *tank, void* );
+void *turbofih_init( ft_fihtank *tank, void *init );
 void turbofih_render( void *self, ft_fihtank *tank, ft_canvas *canvas );
 void turbofih_tick( void *self, ft_fihtank *tank );
+void turbofih_destroy( void *self, ft_fihtank *tank );
 
 static const ft_fihdef turbofih_def = (ft_fihdef){
     .objdef = {
@@ -17,6 +18,7 @@ static const ft_fihdef turbofih_def = (ft_fihdef){
         .init = turbofih_init,
         .render = turbofih_render,
         .tick = turbofih_tick,
+        .destroy = turbofih_destroy,
     },
     .spawn_weight = 1.0,        
 };
@@ -49,11 +51,14 @@ void turbofih_tick( void *self, ft_fihtank *tank ) {
     fih->x += fih->speed;
     if ((int)(fih->x) > (int)(tank->width) + 5.0 || (int)(fih->x)+(int)(turbofih_canvas.width) < -5.0) {
         ft_fihtank_objdel(tank, self);
-        free(self);
         return;
     }
     if (randfloat() < .01f)
         ft_fihtank_objadd_fromlib(tank, "bubble", FT_OBJ_PARTICLE, &(bubble_obj_init){.x = fih->x + (fih->speed > 0 ? (float)turbofih_canvas.width-1.f : 0), .y = fih->y});
+}
+
+void turbofih_destroy( void *self, ft_fihtank* ) {
+    free(self);
 }
 
 extern void obj_init( ft_fihtank *tank ) {

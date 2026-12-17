@@ -2,11 +2,13 @@
 
 set -exu
 
-mkdir -p out/fih
+mkdir -p out/lib
 
-gcc -Wall -Wextra -O3 -pedantic -rdynamic -o out/fihtank -Iinclude src/main.c src/fihtank.c src/nob.c -ldl -lm
+CFLAGS='-Wall -Wextra -O3 -pedantic -Iinclude'
 
-for f in fih/*.c; do
+gcc $CFLAGS -rdynamic -o out/fihtank src/main.c src/fihtank.c src/nob.c -ldl -lm
+
+for f in lib/*.c; do
     name=`basename ${f}`
-    gcc -Wall -Wextra -O3 -pedantic -fpic -shared -o "out/fih/${name%.*}.so" -Iinclude -DFT_FUNC_ATTR=extern "$f"
+    gcc $CFLAGS -fpic -shared -o "out/lib/${name%.*}.so" -DFT_FUNC_ATTR=extern "$f" -lm
 done

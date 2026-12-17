@@ -7,8 +7,8 @@ Extensible through the use of shared objects.
 # Quick start
 
 ```sh
-# Build the executable and built-in fih library
+# Build the executable and built-in object library
 $ ./scripts/build.sh
-# Launch it with the built-in fih library
-$ ./out/fihtank ./out/fih
+# Launch it with the built-in object library
+$ ./out/fihtank ./out/lib
 ```

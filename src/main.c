@@ -123,8 +123,10 @@ int main( int argc, const char **argv ) {
             }
         }
 
-        for (size_t i = 0; i < tank.objects.count; ++i)
-            tank.objects.items[i].d->render(tank.objects.items[i].o, &tank, &canvas);
+        for (ft_obj *obj = tank.objects.items; obj < tank.objects.items+tank.objects.count; ++obj) {
+            if ((obj->flags & FT_OBJ_FLAGS_DELETE) == 0 && obj->def != NULL && obj->obj != NULL)
+                obj->def->render(obj->obj, &tank, &canvas);
+        }
         
         sb.count = 0;
         ft_canvas_render(&canvas, &sb);
@@ -133,15 +135,21 @@ int main( int argc, const char **argv ) {
         fflush(stdout);
 
         for (ft_obj *obj = tank.objects.items; obj < tank.objects.items+tank.objects.count; ++obj) {
-            void *instance = obj->o;
-            obj->d->tick(instance, &tank);
-            if (obj->o != instance)
-                obj--;
+            if ((obj->flags & FT_OBJ_FLAGS_DELETE) == 0 && obj->def != NULL && obj->obj != NULL)
+                obj->def->tick(obj->obj, &tank);
+        }
+
+        // TODO: Optimize for multiple sequential deletes
+        for (ft_obj *obj = tank.objects.items; obj < tank.objects.items+tank.objects.count; ++obj) {
+            if ((obj->flags & FT_OBJ_FLAGS_DELETE) != 0) {
+                memcpy(obj, obj+1, (size_t)(tank.objects.items+tank.objects.count) - (size_t)(obj+1));
+                tank.objects.count--;
+            }
         }
 
         size_t population = 0;
-        for (size_t i = 0; i < tank.objects.count; ++i) {
-            if (tank.objects.items[i].d->type == FT_OBJ_FIH)
+        for (ft_obj *obj = tank.objects.items; obj < tank.objects.items+tank.objects.count; ++obj) {
+            if ((obj->flags & FT_OBJ_FLAGS_DELETE) == 0 && obj->def != NULL && obj->obj != NULL && obj->def->type == FT_OBJ_FIH)
                 population++;
         }
         while (population < target_population) {

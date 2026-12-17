@@ -328,6 +328,7 @@ void ft_fihtank_loadlib_folder( ft_fihtank *tank, const char *path ) {
         if ((ent->d_type & DT_REG) != 0) {
             sb.count = pathlen + 1;
             nob_sb_append_cstr(&sb, ent->d_name);
+            nob_sb_append(&sb, '\0');
             ft_fihtank_loadlib_file(tank, sb.items);
         }
         // TODO: recurse into sub-directories?
@@ -343,12 +344,13 @@ void ft_fihtank_objadd( ft_fihtank *tank, const ft_objdef *def, void *param ) {
     if (obj == NULL)
         return;
     for (size_t i = 0; i < tank->objects.count; ++i) {
-        if (tank->objects.items[i].o == obj)
+        if (tank->objects.items[i].obj == obj)
             return;
     }
     nob_da_append(&tank->objects, ((ft_obj){
-        .d = def,
-        .o = obj,
+        .def = def,
+        .obj = obj,
+        .flags = 0
     }));
 }
 
@@ -367,12 +369,14 @@ void ft_fihtank_objadd_fromlib( ft_fihtank *tank, const char *name, ft_obj_type 
 }
 
 void ft_fihtank_objdel( ft_fihtank *tank, void *obj ) {
-    ft_obj *ref;
+    ft_obj *it;
     for (size_t i = 0; i < tank->objects.count; ++i) {
-        ref = tank->objects.items+i;
-        if (ref->o == obj) {
-            memcpy(ref, ref+1, (tank->objects.count-1)*sizeof(*ref));
-            tank->objects.count--;
+        it = tank->objects.items+i;
+        if (it->obj == obj) {
+            it->flags |= FT_OBJ_FLAGS_DELETE;
+            it->def->destroy(obj, tank);
+            it->obj = NULL;
+            it->def = NULL;
             return;
         }
     }
